@@ -156,19 +156,31 @@ public sealed class MainForm : Form
             StartPosition = FormStartPosition.CenterScreen,
             WindowState = FormWindowState.Maximized,
             FormBorderStyle = FormBorderStyle.None,
-            BackColor = Color.FromArgb(18, 0, 4),
+            BackColor = Color.FromArgb(12, 0, 3),
             ForeColor = Color.White,
             TopMost = true,
             KeyPreview = true
         };
 
+        var title = new Label
+        {
+            Dock = DockStyle.Top,
+            Height = 70,
+            Text = "MINECRAFT  //  EMERGENCY EVENT",
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Consolas", 22, FontStyle.Bold),
+            ForeColor = Color.FromArgb(255, 95, 75),
+            BackColor = Color.FromArgb(30, 0, 5)
+        };
+        scare.Controls.Add(title);
+
         var warning = new Label
         {
             Dock = DockStyle.Fill,
-            Text = "⚠\n\nКРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\nMINECRAFT SECURITY EVENT",
+            Text = "⚠\n\nКРИПЕР ОБНАРУЖЕН\n\nОН СОВСЕМ РЯДОМ...\n\n67%  //  НЕ ОБОРАЧИВАЙСЯ",
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 30, FontStyle.Bold),
-            ForeColor = Color.OrangeRed,
+            Font = new Font("Segoe UI", 34, FontStyle.Bold),
+            ForeColor = Color.FromArgb(255, 70, 55),
             BackColor = Color.Transparent
         };
         scare.Controls.Add(warning);
@@ -176,28 +188,43 @@ public sealed class MainForm : Form
         var hint = new Label
         {
             Dock = DockStyle.Bottom,
-            Height = 54,
-            Text = "Это шуточный экран • Нажми Esc, чтобы закрыть",
+            Height = 76,
+            Text = "ИГРОВОЙ РОЗЫГРЫШ • Esc — закрыть немедленно",
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 12),
+            Font = new Font("Segoe UI", 14, FontStyle.Bold),
             ForeColor = Color.Gainsboro,
-            BackColor = Color.FromArgb(35, 0, 8)
+            BackColor = Color.FromArgb(30, 0, 5)
         };
         scare.Controls.Add(hint);
 
         var countdown = new System.Windows.Forms.Timer { Interval = 1000 };
-        var secondsLeft = 5;
+        var pulse = new System.Windows.Forms.Timer { Interval = 900 };
+        var secondsLeft = 7;
+        var pulseOn = false;
+
+        pulse.Tick += (_, _) =>
+        {
+            pulseOn = !pulseOn;
+            scare.BackColor = pulseOn
+                ? Color.FromArgb(25, 0, 5)
+                : Color.FromArgb(12, 0, 3);
+            warning.ForeColor = pulseOn
+                ? Color.FromArgb(255, 105, 75)
+                : Color.FromArgb(220, 45, 45);
+        };
+
         countdown.Tick += (_, _) =>
         {
             secondsLeft--;
             if (secondsLeft <= 0)
             {
                 countdown.Stop();
+                pulse.Stop();
                 scare.Close();
             }
             else
             {
-                hint.Text = $"Раскрытие розыгрыша через {secondsLeft} сек. • Esc — закрыть";
+                hint.Text = $"РАСКРЫТИЕ РОЗЫГРЫША ЧЕРЕЗ {secondsLeft} СЕК.  •  Esc — закрыть";
             }
         };
 
@@ -206,15 +233,21 @@ public sealed class MainForm : Form
             if (e.KeyCode == Keys.Escape)
             {
                 countdown.Stop();
+                pulse.Stop();
                 scare.Close();
             }
         };
         scare.Shown += (_, _) =>
         {
             SystemSounds.Hand.Play();
+            pulse.Start();
             countdown.Start();
         };
-        scare.FormClosed += (_, _) => countdown.Dispose();
+        scare.FormClosed += (_, _) =>
+        {
+            countdown.Dispose();
+            pulse.Dispose();
+        };
         scare.ShowDialog(this);
 
         ShowCatWindow();
