@@ -185,15 +185,108 @@ public sealed class MainForm : Form
         scare.FormClosed += (_, _) => revealTimer.Dispose();
         scare.ShowDialog(this);
 
-        MessageBox.Show(
-            "ПОПАЛСЯ! 😄\n\nЭто просто шуточный Minecraft-скример с КРИПЕРОМ.\nНикаких вирусов, проверок или изменений компьютера нет.\nВсё безопасно — можно выдохнуть!",
-            "mine_лаунчер — розыгрыш",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
+        ShowCatWindow();
 
         status.Text = "Розыгрыш завершён. Компьютер в безопасности! 🐧";
         launch.Text = "✓  ГОТОВО";
         launch.Enabled = true;
         launch.Click += (_, _) => Close();
+
+    private void ShowCatWindow()
+    {
+        using var catWindow = new Form
+        {
+            Text = "mine_лаунчер — режим успокоения",
+            StartPosition = FormStartPosition.CenterScreen,
+            ClientSize = new Size(520, 560),
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            BackColor = Color.FromArgb(20, 29, 37),
+            ForeColor = Color.White,
+            TopMost = true,
+            Font = new Font("Segoe UI", 10)
+        };
+
+        var title = new Label
+        {
+            Text = "ПОПАЛСЯ! 😹  ВОТ ТЕБЕ КОТИК",
+            Location = new Point(15, 16),
+            Size = new Size(490, 38),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI", 17, FontStyle.Bold),
+            ForeColor = Color.FromArgb(255, 205, 120)
+        };
+        catWindow.Controls.Add(title);
+
+        var picture = new PictureBox
+        {
+            Location = new Point(25, 65),
+            Size = new Size(470, 405),
+            SizeMode = PictureBoxSizeMode.Zoom,
+            BackColor = Color.FromArgb(34, 45, 54)
+        };
+
+        var catPath = Path.Combine(AppContext.BaseDirectory, "cat.jpg");
+        if (File.Exists(catPath))
+        {
+            try
+            {
+                using var source = Image.FromFile(catPath);
+                picture.Image = new Bitmap(source);
+            }
+            catch
+            {
+                picture.Visible = false;
+            }
+        }
+        else
+        {
+            picture.Visible = false;
+        }
+
+        catWindow.Controls.Add(picture);
+
+        if (!picture.Visible)
+        {
+            var fallback = new Label
+            {
+                Text = "🐱",
+                Location = new Point(25, 65),
+                Size = new Size(470, 405),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI Emoji", 150),
+                BackColor = Color.FromArgb(34, 45, 54)
+            };
+            catWindow.Controls.Add(fallback);
+        }
+
+        var caption = new Label
+        {
+            Text = "Уровень опасности: 0%     Уровень милоты: 67%",
+            Location = new Point(15, 478),
+            Size = new Size(490, 28),
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = Color.Gainsboro
+        };
+        catWindow.Controls.Add(caption);
+
+        var pet = new Button
+        {
+            Text = "Погладить котика 🐾",
+            Location = new Point(145, 515),
+            Size = new Size(230, 36),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(75, 160, 83),
+            ForeColor = Color.White,
+            Cursor = Cursors.Hand
+        };
+        pet.Click += (_, _) => catWindow.Close();
+        catWindow.Controls.Add(pet);
+        catWindow.AcceptButton = pet;
+
+        catWindow.FormClosed += (_, _) => picture.Image?.Dispose();
+        catWindow.ShowDialog(this);
+    }
     }
 }
