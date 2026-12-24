@@ -199,7 +199,7 @@ public sealed class MainForm : Form
 
         var countdown = new System.Windows.Forms.Timer { Interval = 1000 };
         var pulse = new System.Windows.Forms.Timer { Interval = 900 };
-        var secondsLeft = 7;
+        var secondsLeft = 20;
         var pulseOn = false;
 
         pulse.Tick += (_, _) =>
