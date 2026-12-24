@@ -197,11 +197,61 @@ public sealed class MainForm : Form
         };
         scare.Controls.Add(hint);
 
+        var errorsPanel = new FlowLayoutPanel
+        {
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            AutoScroll = true,
+            BackColor = Color.FromArgb(25, 0, 5),
+            Size = new Size(390, 300),
+            Location = new Point(24, 95),
+            Padding = new Padding(8)
+        };
+        scare.Controls.Add(errorsPanel);
+        errorsPanel.BringToFront();
+
+        string[] errorNames =
+        {
+            "Creeper proximity overflow", "Chunk not found", "Diamond.exe stopped responding",
+            "Piglin protocol mismatch", "Inventory checksum failed", "Block 67 exception",
+            "Unexpected potato detected", "Nether gateway timeout", "Steve.exe needs a snack",
+            "Suspicious penguin activity"
+        };
+
+        var errorTimer = new System.Windows.Forms.Timer { Interval = 420 };
         var countdown = new System.Windows.Forms.Timer { Interval = 1000 };
         var pulse = new System.Windows.Forms.Timer { Interval = 900 };
         var secondsLeft = 20;
+        var errorCount = 0;
         var pulseOn = false;
 
+        void AddFakeError()
+        {
+            errorCount++;
+            var name = errorNames[(errorCount - 1) % errorNames.Length];
+            var item = new Panel
+            {
+                Width = 350,
+                Height = 48,
+                BackColor = Color.FromArgb(65, 8, 12),
+                Margin = new Padding(2, 2, 2, 5)
+            };
+            var text = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = $"✖  SYSTEM ERROR #{errorCount:00}  •  0x067\n{name}",
+                ForeColor = Color.FromArgb(255, 190, 180),
+                Font = new Font("Consolas", 9, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(7, 0, 0, 0)
+            };
+            item.Controls.Add(text);
+            errorsPanel.Controls.Add(item);
+            hint.Text = $"ОБУЧАЮЩАЯ ИМИТАЦИЯ: {errorCount}/30 • Esc — закрыть";
+            if (errorCount >= 30) errorTimer.Stop();
+        }
+
+        errorTimer.Tick += (_, _) => AddFakeError();
         pulse.Tick += (_, _) =>
         {
             pulseOn = !pulseOn;
@@ -219,12 +269,13 @@ public sealed class MainForm : Form
             if (secondsLeft <= 0)
             {
                 countdown.Stop();
+                errorTimer.Stop();
                 pulse.Stop();
                 scare.Close();
             }
             else
             {
-                hint.Text = $"РАСКРЫТИЕ РОЗЫГРЫША ЧЕРЕЗ {secondsLeft} СЕК.  •  Esc — закрыть";
+                hint.Text = $"ШУТОЧНЫЕ ОШИБКИ: {errorCount}/30  •  РАСКРЫТИЕ ЧЕРЕЗ {secondsLeft} СЕК.  •  Esc — закрыть";
             }
         };
 
@@ -233,6 +284,7 @@ public sealed class MainForm : Form
             if (e.KeyCode == Keys.Escape)
             {
                 countdown.Stop();
+                errorTimer.Stop();
                 pulse.Stop();
                 scare.Close();
             }
@@ -241,11 +293,13 @@ public sealed class MainForm : Form
         {
             SystemSounds.Hand.Play();
             pulse.Start();
+            errorTimer.Start();
             countdown.Start();
         };
         scare.FormClosed += (_, _) =>
         {
             countdown.Dispose();
+            errorTimer.Dispose();
             pulse.Dispose();
         };
         scare.ShowDialog(this);
