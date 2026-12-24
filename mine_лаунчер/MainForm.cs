@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using System.Media;
 
 namespace MineLauncherPrank;
 
@@ -144,15 +145,55 @@ public sealed class MainForm : Form
         timer.Stop();
         revealed = true;
         status.Text = "ОШИБКА 67: найдено слишком много пингвинов 🐧";
+        ShowMinecraftScare();
+    }
+
+    private void ShowMinecraftScare()
+    {
+        SystemSounds.Hand.Play();
+
+        using var scare = new Form
+        {
+            Text = "Minecraft event",
+            StartPosition = FormStartPosition.CenterScreen,
+            ClientSize = new Size(520, 250),
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            BackColor = Color.FromArgb(35, 8, 12),
+            ForeColor = Color.White,
+            TopMost = true
+        };
+
+        var warning = new Label
+        {
+            Dock = DockStyle.Fill,
+            Text = "⚠  КРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\n(это игровой розыгрыш)",
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI", 21, FontStyle.Bold),
+            ForeColor = Color.OrangeRed
+        };
+        scare.Controls.Add(warning);
+
+        var revealTimer = new System.Windows.Forms.Timer { Interval = 1800 };
+        revealTimer.Tick += (_, _) =>
+        {
+            revealTimer.Stop();
+            scare.Close();
+        };
+        scare.Shown += (_, _) => revealTimer.Start();
+        scare.FormClosed += (_, _) => revealTimer.Dispose();
+        scare.ShowDialog(this);
+
         MessageBox.Show(
-            "Попался! Это шуточный mine_лаунчер 😄\n\nНичего не сканировалось, не скачивалось и не менялось.\nКомпьютер в безопасности!",
+            "ПОПАЛСЯ! 😄\n\nЭто просто шуточный Minecraft-скример с КРИПЕРОМ.\nНикаких вирусов, проверок или изменений компьютера нет.\nВсё безопасно — можно выдохнуть!",
             "mine_лаунчер — розыгрыш",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information);
+
         status.Text = "Розыгрыш завершён. Компьютер в безопасности! 🐧";
         launch.Text = "✓  ГОТОВО";
         launch.Enabled = true;
-        launch.Click -= (_, _) => StartPrank();
         launch.Click += (_, _) => Close();
     }
 }
