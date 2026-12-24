@@ -191,6 +191,7 @@ public sealed class MainForm : Form
         launch.Text = "✓  ГОТОВО";
         launch.Enabled = true;
         launch.Click += (_, _) => Close();
+    }
 
     private void ShowCatWindow()
     {
@@ -287,6 +288,5 @@ public sealed class MainForm : Form
 
         catWindow.FormClosed += (_, _) => picture.Image?.Dispose();
         catWindow.ShowDialog(this);
-    }
     }
 }
