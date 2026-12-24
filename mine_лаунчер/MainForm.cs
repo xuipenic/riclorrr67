@@ -168,14 +168,14 @@ public sealed class MainForm : Form
         var warning = new Label
         {
             Dock = DockStyle.Fill,
-            Text = "⚠  КРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\n(это игровой розыгрыш)",
+            Text = "⚠  КРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\n⚠  MINECRAFT EVENT",
             TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 21, FontStyle.Bold),
             ForeColor = Color.OrangeRed
         };
         scare.Controls.Add(warning);
 
-        var revealTimer = new System.Windows.Forms.Timer { Interval = 1800 };
+        var revealTimer = new System.Windows.Forms.Timer { Interval = 4000 };
         revealTimer.Tick += (_, _) =>
         {
             revealTimer.Stop();
