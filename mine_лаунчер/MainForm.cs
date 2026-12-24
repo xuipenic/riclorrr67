@@ -150,39 +150,71 @@ public sealed class MainForm : Form
 
     private void ShowMinecraftScare()
     {
-        SystemSounds.Hand.Play();
-
         using var scare = new Form
         {
             Text = "Minecraft event",
             StartPosition = FormStartPosition.CenterScreen,
-            ClientSize = new Size(520, 250),
-            FormBorderStyle = FormBorderStyle.FixedDialog,
-            MaximizeBox = false,
-            MinimizeBox = false,
-            BackColor = Color.FromArgb(35, 8, 12),
+            WindowState = FormWindowState.Maximized,
+            FormBorderStyle = FormBorderStyle.None,
+            BackColor = Color.FromArgb(18, 0, 4),
             ForeColor = Color.White,
-            TopMost = true
+            TopMost = true,
+            KeyPreview = true
         };
 
         var warning = new Label
         {
             Dock = DockStyle.Fill,
-            Text = "⚠  КРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\n⚠  MINECRAFT EVENT",
+            Text = "⚠\n\nКРИПЕР ОБНАРУЖЕН!\n\nОН УЖЕ РЯДОМ...\n\nMINECRAFT SECURITY EVENT",
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 21, FontStyle.Bold),
-            ForeColor = Color.OrangeRed
+            Font = new Font("Segoe UI", 30, FontStyle.Bold),
+            ForeColor = Color.OrangeRed,
+            BackColor = Color.Transparent
         };
         scare.Controls.Add(warning);
 
-        var revealTimer = new System.Windows.Forms.Timer { Interval = 4000 };
-        revealTimer.Tick += (_, _) =>
+        var hint = new Label
         {
-            revealTimer.Stop();
-            scare.Close();
+            Dock = DockStyle.Bottom,
+            Height = 54,
+            Text = "Это шуточный экран • Нажми Esc, чтобы закрыть",
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI", 12),
+            ForeColor = Color.Gainsboro,
+            BackColor = Color.FromArgb(35, 0, 8)
         };
-        scare.Shown += (_, _) => revealTimer.Start();
-        scare.FormClosed += (_, _) => revealTimer.Dispose();
+        scare.Controls.Add(hint);
+
+        var countdown = new System.Windows.Forms.Timer { Interval = 1000 };
+        var secondsLeft = 5;
+        countdown.Tick += (_, _) =>
+        {
+            secondsLeft--;
+            if (secondsLeft <= 0)
+            {
+                countdown.Stop();
+                scare.Close();
+            }
+            else
+            {
+                hint.Text = $"Раскрытие розыгрыша через {secondsLeft} сек. • Esc — закрыть";
+            }
+        };
+
+        scare.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Escape)
+            {
+                countdown.Stop();
+                scare.Close();
+            }
+        };
+        scare.Shown += (_, _) =>
+        {
+            SystemSounds.Hand.Play();
+            countdown.Start();
+        };
+        scare.FormClosed += (_, _) => countdown.Dispose();
         scare.ShowDialog(this);
 
         ShowCatWindow();
